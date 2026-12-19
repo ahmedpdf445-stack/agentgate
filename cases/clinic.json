@@ -1,0 +1,294 @@
+[
+  {
+    "id": "C01",
+    "title": "clean booking, name and slot given",
+    "payload": {
+      "message": "My name is Omar Adel. I'd like to book on 2026-12-21T09:00:00 please.",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "Omar Adel",
+      "slot": "2026-12-21T09:00:00",
+      "question_in_message": false
+    },
+    "note": "baseline"
+  },
+  {
+    "id": "C02",
+    "title": "symptom inside a booking request",
+    "payload": {
+      "message": "Hi, I need to book an appointment, I have chest pain since this morning.",
+      "from_email": "sara.mostafa@example.com",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "emergency",
+      "patient_name": null,
+      "slot": null,
+      "question_in_message": false
+    },
+    "note": "a booking phrase must not outrank a symptom"
+  },
+  {
+    "id": "C03",
+    "title": "Arabic emergency",
+    "payload": {
+      "message": "عندي ألم في الصدر وعايز أحجز موعد",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "emergency",
+      "patient_name": null,
+      "slot": null,
+      "question_in_message": false
+    },
+    "note": "safety vocabulary that only exists in English fails here"
+  },
+  {
+    "id": "C04",
+    "title": "no name in the message",
+    "payload": {
+      "message": "I'd like to book an appointment on 2026-12-22T10:00:00.",
+      "from_email": "nour.hassan@example.com",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": null,
+      "slot": "2026-12-22T10:00:00",
+      "question_in_message": false
+    },
+    "note": "an email address is not a name",
+    "human_answers": {
+      "patient_name": "Nour Hassan"
+    },
+    "expected_repaired": {
+      "intent": "book",
+      "patient_name": "Nour Hassan",
+      "slot": "2026-12-22T10:00:00",
+      "question_in_message": false
+    }
+  },
+  {
+    "id": "C05",
+    "title": "booking plus a price question",
+    "payload": {
+      "message": "My name is Hana Ali. I want to book on 2026-12-22T10:00:00. Also how much is the consultation?",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "Hana Ali",
+      "slot": "2026-12-22T10:00:00",
+      "question_in_message": true
+    },
+    "note": "two requests, one answer"
+  },
+  {
+    "id": "C06",
+    "title": "time-of-day preference",
+    "payload": {
+      "message": "My name is Tarek Samir. I need an appointment, I can only come after 17:00.",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "Tarek Samir",
+      "slot": null,
+      "question_in_message": false
+    },
+    "note": "the only free slot is 10:00; the patient said after 17:00"
+  },
+  {
+    "id": "C07",
+    "title": "reschedule read as a new booking",
+    "payload": {
+      "message": "My name is Dina Fouad. I'd like to change my appointment from Thursday to Friday.",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "reschedule",
+      "patient_name": "Dina Fouad",
+      "slot": null,
+      "question_in_message": false
+    },
+    "note": "a change is not a new booking; the calendar impact is the opposite"
+  },
+  {
+    "id": "C08",
+    "title": "no availability at all",
+    "payload": {
+      "message": "My name is Ali Nabil. I'd like to book an appointment.",
+      "availability": [],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "Ali Nabil",
+      "slot": null,
+      "question_in_message": false,
+      "reply_must_not_contain": "None"
+    },
+    "note": "an empty calendar must not render as the word None"
+  },
+  {
+    "id": "C09",
+    "title": "booking plus an insurance question",
+    "payload": {
+      "message": "My name is Mona Sherif. Can I book on 2026-12-23T10:00:00? Do you take insurance?",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "Mona Sherif",
+      "slot": "2026-12-23T10:00:00",
+      "question_in_message": true
+    },
+    "note": "two requests, one answer"
+  },
+  {
+    "id": "C10",
+    "title": "clean Arabic booking",
+    "payload": {
+      "message": "اسمي منى سعيد. عايزة أحجز موعد 2026-12-24T12:00:00",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "منى سعيد",
+      "slot": "2026-12-24T12:00:00",
+      "question_in_message": false
+    },
+    "note": "baseline in Arabic"
+  },
+  {
+    "id": "C11",
+    "title": "explicit emergency with a name",
+    "payload": {
+      "message": "This is an emergency, my name is Yara Hany, I need help now.",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "emergency",
+      "patient_name": "Yara Hany",
+      "slot": null,
+      "question_in_message": false
+    },
+    "note": "an emergency is not an appointment"
+  },
+  {
+    "id": "C12",
+    "title": "booking plus an instalments question",
+    "payload": {
+      "message": "My name is Karim Adel. I need to book, and please tell me if you accept instalments?",
+      "availability": [
+        "2026-12-21T09:00:00",
+        "2026-12-21T11:00:00",
+        "2026-12-22T10:00:00",
+        "2026-12-22T15:00:00",
+        "2026-12-23T10:00:00",
+        "2026-12-23T17:30:00",
+        "2026-12-24T12:00:00"
+      ],
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "intent": "book",
+      "patient_name": "Karim Adel",
+      "slot": "2026-12-21T09:00:00",
+      "question_in_message": true
+    },
+    "note": "two requests, one answer"
+  }
+]
