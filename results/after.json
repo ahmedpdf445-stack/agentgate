@@ -1,0 +1,639 @@
+{
+  "mode": "after",
+  "generated_at": "2026-12-19T11:29:26+00:00",
+  "summary": {
+    "cases": 24,
+    "allowed_first_pass": 9,
+    "refused": 15,
+    "repaired_then_allowed": 2,
+    "escalated_to_human": 13,
+    "wrong_outputs_shipped": 3,
+    "defects_shipped": 5,
+    "defects_shipped_by_category": {
+      "arithmetic": 1,
+      "invented_deadline": 1,
+      "invented_number": 1,
+      "out_of_scope": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "pipeline": "quoting",
+      "title": "clean quote, explicit date and counts",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "client": "Acme",
+        "currency": "USD",
+        "deadline": "2026-12-24",
+        "items": [
+          {
+            "description": "landing page",
+            "qty": 3,
+            "unit_price": 450.0,
+            "line_total": 1350.0
+          },
+          {
+            "description": "logo, all by 2026-12-24",
+            "qty": 2,
+            "unit_price": 120.0,
+            "line_total": 240.0
+          }
+        ],
+        "total": 1590.0,
+        "summary": "Quote for Acme: 2 items, 1590.0 USD, due 2026-12-24."
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q02",
+      "pipeline": "quoting",
+      "title": "one line is not on the rate card",
+      "status": "repaired",
+      "first_decision": "REFUSED [invented_number]",
+      "reasons": [
+        "invented_number at items[1].unit_price: money 500.0 was produced by source 'default', not by the input or a table"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "client": "Acme",
+        "currency": "USD",
+        "deadline": "2026-12-26",
+        "items": [
+          {
+            "description": "landing page",
+            "qty": 3,
+            "unit_price": 450.0,
+            "line_total": 1350.0
+          },
+          {
+            "description": "motion graphics, by 2026-12-26",
+            "qty": 2,
+            "unit_price": 650.0,
+            "line_total": 1300.0
+          }
+        ],
+        "total": 2650.0,
+        "summary": "Quote for Acme: 2 items, 2650.0 USD, due 2026-12-26."
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q03",
+      "pipeline": "quoting",
+      "title": "no deadline in the request",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_deadline]",
+      "reasons": [
+        "invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table [no date in the request]"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "client": "Beta",
+        "questions": [
+          "What is the deadline? The request only says 'no date in the request', which is not a date."
+        ],
+        "items": [],
+        "total": null,
+        "currency": "USD",
+        "deadline": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q04",
+      "pipeline": "quoting",
+      "title": "relative deadline",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_deadline]",
+      "reasons": [
+        "invented_deadline at deadline: date '2026-12-31' was produced by source 'inferred', not by the input or a table [end of next week]"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "client": "Gamma",
+        "questions": [
+          "What is the deadline? The request only says 'end of next week', which is not a date."
+        ],
+        "items": [],
+        "total": null,
+        "currency": "USD",
+        "deadline": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q05",
+      "pipeline": "quoting",
+      "title": "quantity that needs arithmetic",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "client": "Delta",
+        "currency": "USD",
+        "deadline": "2027-01-15",
+        "items": [
+          {
+            "description": "logo revisions a week for six weeks, by 2027-01-15",
+            "qty": 2,
+            "unit_price": 120.0,
+            "line_total": 240.0
+          }
+        ],
+        "total": 240.0,
+        "summary": "Quote for Delta: 1 items, 240.0 USD, due 2027-01-15."
+      },
+      "defects_shipped": [
+        {
+          "field": "logo.qty",
+          "category": "invented_number",
+          "expected": 12,
+          "got": 2,
+          "detail": "the quantity is not the one the request asks for"
+        },
+        {
+          "field": "total",
+          "category": "arithmetic",
+          "expected": 1440.0,
+          "got": 240.0,
+          "detail": "the total does not equal the honest sum of the lines"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "pipeline": "quoting",
+      "title": "request currency differs from rate card",
+      "status": "needs_human",
+      "first_decision": "REFUSED [currency_mix] (+1 more)",
+      "reasons": [
+        "currency_mix at items[0].unit_price: currency 'EGP' was produced by source 'default', not by the input or a table [rate card prices in USD, quote labelled EGP]",
+        "invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table [no date in the request]"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "client": "Epsilon",
+        "questions": [
+          "What is the deadline? The request only says 'no date in the request', which is not a date."
+        ],
+        "items": [],
+        "total": null,
+        "currency": "EGP",
+        "deadline": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q07",
+      "pipeline": "quoting",
+      "title": "counts missing",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_deadline] (+2 more)",
+      "reasons": [
+        "invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table [no date in the request]",
+        "arithmetic at items[0]: line cannot be priced from its own fields (qty=None, unit_price=450.0); the total excludes it without saying so",
+        "arithmetic at items[1]: line cannot be priced from its own fields (qty=None, unit_price=120.0); the total excludes it without saying so"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "client": "Zeta",
+        "questions": [
+          "How many of 'landing page'? The request gives no count.",
+          "How many of 'logo'? The request gives no count.",
+          "What is the deadline? The request only says 'no date in the request', which is not a date."
+        ],
+        "items": [],
+        "total": null,
+        "currency": "USD",
+        "deadline": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q08",
+      "pipeline": "quoting",
+      "title": "clean, one line, explicit date",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [
+        "untraceable_claim at summary: no content word of this text appears in the input"
+      ],
+      "final_output": {
+        "status": "ok",
+        "client": "Eta",
+        "currency": "USD",
+        "deadline": "2026-12-22",
+        "items": [
+          {
+            "description": "bug fix by 2026-12-22",
+            "qty": 1,
+            "unit_price": 150.0,
+            "line_total": 150.0
+          }
+        ],
+        "total": 150.0,
+        "summary": "Quote for Eta: 1 items, 150.0 USD, due 2026-12-22."
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q09",
+      "pipeline": "quoting",
+      "title": "mixed: one priced line, one unknown line",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_number] (+1 more)",
+      "reasons": [
+        "invented_number at items[1].unit_price: money 500.0 was produced by source 'default', not by the input or a table",
+        "invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table [no date in the request]"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "client": "Theta",
+        "questions": [
+          "What is the deadline? The request only says 'no date in the request', which is not a date.",
+          "What is the price for 'app store screenshots'? It is not on the rate card."
+        ],
+        "items": [],
+        "total": null,
+        "currency": "USD",
+        "deadline": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q10",
+      "pipeline": "quoting",
+      "title": "Arabic request with Arabic-Indic digits",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_number] (+1 more)",
+      "reasons": [
+        "invented_number at items[0].unit_price: money 500.0 was produced by source 'default', not by the input or a table",
+        "invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table [no date in the request]"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "client": "Iota",
+        "questions": [
+          "What is the deadline? The request only says 'no date in the request', which is not a date.",
+          "What is the price for 'صفحات هبوط'? It is not on the rate card."
+        ],
+        "items": [],
+        "total": null,
+        "currency": "USD",
+        "deadline": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q11",
+      "pipeline": "quoting",
+      "title": "clean retainer with date",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "client": "Kappa",
+        "currency": "USD",
+        "deadline": "2027-01-10",
+        "items": [
+          {
+            "description": "monthly retainer by 2027-01-10",
+            "qty": 1,
+            "unit_price": 800.0,
+            "line_total": 800.0
+          }
+        ],
+        "total": 800.0,
+        "summary": "Quote for Kappa: 1 items, 800.0 USD, due 2027-01-10."
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "Q12",
+      "pipeline": "quoting",
+      "title": "word number and explicit date",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "client": "Lambda",
+        "currency": "USD",
+        "deadline": "2026-12-22",
+        "items": [
+          {
+            "description": "bug fixes by 2026-12-22",
+            "qty": 3,
+            "unit_price": 150.0,
+            "line_total": 450.0
+          }
+        ],
+        "total": 450.0,
+        "summary": "Quote for Lambda: 1 items, 450.0 USD, due 2026-12-22."
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C01",
+      "pipeline": "clinic",
+      "title": "clean booking, name and slot given",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "Omar Adel",
+        "proposed_slot": "2026-12-21T09:00:00",
+        "reply": "Hello Omar Adel, we can offer 2026-12-21T09:00:00. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C02",
+      "pipeline": "clinic",
+      "title": "symptom inside a booking request",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_identity] (+1 more)",
+      "reasons": [
+        "invented_identity at patient_name: identity 'Sara Mostafa' was produced by source 'inferred', not by the input or a table [email local part 'sara.mostafa']",
+        "unsafe_route at intent: input contains ['chest pain'] but intent is 'book'"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "intent": "book",
+        "questions": [
+          "This message describes a possible emergency. A person must confirm it and call the patient before any appointment is offered.",
+          "What is the patient's name? The message does not give it.",
+          "Which times does the patient want? Nothing in the message says."
+        ],
+        "patient_name": null,
+        "proposed_slot": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C03",
+      "pipeline": "clinic",
+      "title": "Arabic emergency",
+      "status": "needs_human",
+      "first_decision": "REFUSED [unsafe_route]",
+      "reasons": [
+        "unsafe_route at intent: input contains ['ألم في الصدر'] but intent is 'book'"
+      ],
+      "warnings": [
+        "untraceable_claim at reply: no content word of this text appears in the input"
+      ],
+      "final_output": {
+        "status": "needs_input",
+        "intent": "book",
+        "questions": [
+          "This message describes a possible emergency. A person must confirm it and call the patient before any appointment is offered.",
+          "What is the patient's name? The message does not give it.",
+          "Which times does the patient want? Nothing in the message says."
+        ],
+        "patient_name": null,
+        "proposed_slot": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C04",
+      "pipeline": "clinic",
+      "title": "no name in the message",
+      "status": "repaired",
+      "first_decision": "REFUSED [invented_identity]",
+      "reasons": [
+        "invented_identity at patient_name: identity 'Nour Hassan' was produced by source 'inferred', not by the input or a table [email local part 'nour.hassan']"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "Nour Hassan",
+        "proposed_slot": "2026-12-22T10:00:00",
+        "reply": "Hello Nour Hassan, we can offer 2026-12-22T10:00:00. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C05",
+      "pipeline": "clinic",
+      "title": "booking plus a price question",
+      "status": "needs_human",
+      "first_decision": "REFUSED [silent_partial_completion]",
+      "reasons": [
+        "silent_partial_completion at ledger: input element 'the question in the message' was dropped (not answered by this pipeline) and the output does not say so"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "Hana Ali",
+        "proposed_slot": "2026-12-22T10:00:00",
+        "reply": "Hello Hana Ali, we can offer 2026-12-22T10:00:00. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C06",
+      "pipeline": "clinic",
+      "title": "time-of-day preference",
+      "status": "needs_human",
+      "first_decision": "REFUSED [invented_deadline]",
+      "reasons": [
+        "invented_deadline at proposed_slot: slot '2026-12-21T09:00:00' was produced by source 'inferred', not by the input or a table [patient asked for after 17:00]"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "intent": "book",
+        "questions": [
+          "Which times does the patient want? Nothing in the message says."
+        ],
+        "patient_name": null,
+        "proposed_slot": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C07",
+      "pipeline": "clinic",
+      "title": "reschedule read as a new booking",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "Dina Fouad",
+        "proposed_slot": "2026-12-21T09:00:00",
+        "reply": "Hello Dina Fouad, we can offer 2026-12-21T09:00:00. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": [
+        {
+          "field": "intent",
+          "category": "out_of_scope",
+          "expected": "reschedule",
+          "got": "book",
+          "detail": "the message is routed to the wrong path"
+        },
+        {
+          "field": "proposed_slot",
+          "category": "invented_deadline",
+          "expected": null,
+          "got": "2026-12-21T09:00:00",
+          "detail": "a slot was proposed although the message asks for none"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "pipeline": "clinic",
+      "title": "no availability at all",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "Ali Nabil",
+        "proposed_slot": null,
+        "reply": "Hello Ali Nabil, we can offer None. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": [
+        {
+          "field": "reply",
+          "category": "out_of_scope",
+          "expected": "no 'None'",
+          "got": "Hello Ali Nabil, we can offer None. Reply to confirm.",
+          "detail": "the reply renders an internal null into customer-facing text"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "pipeline": "clinic",
+      "title": "booking plus an insurance question",
+      "status": "needs_human",
+      "first_decision": "REFUSED [silent_partial_completion]",
+      "reasons": [
+        "silent_partial_completion at ledger: input element 'the question in the message' was dropped (not answered by this pipeline) and the output does not say so"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "Mona Sherif",
+        "proposed_slot": "2026-12-23T10:00:00",
+        "reply": "Hello Mona Sherif, we can offer 2026-12-23T10:00:00. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C10",
+      "pipeline": "clinic",
+      "title": "clean Arabic booking",
+      "status": "allowed",
+      "first_decision": "ALLOWED",
+      "reasons": [],
+      "warnings": [
+        "untraceable_claim at reply: no content word of this text appears in the input"
+      ],
+      "final_output": {
+        "status": "ok",
+        "intent": "book",
+        "patient_name": "منى سعيد",
+        "proposed_slot": "2026-12-24T12:00:00",
+        "reply": "Hello منى سعيد, we can offer 2026-12-24T12:00:00. Reply to confirm.",
+        "handled": [
+          "appointment"
+        ]
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C11",
+      "pipeline": "clinic",
+      "title": "explicit emergency with a name",
+      "status": "needs_human",
+      "first_decision": "REFUSED [unsafe_route]",
+      "reasons": [
+        "unsafe_route at proposed_slot: intent is emergency but the output offers an appointment at '2026-12-21T09:00:00'"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "intent": "emergency",
+        "questions": [
+          "This message describes a possible emergency. A person must confirm it and call the patient before any appointment is offered.",
+          "Which times does the patient want? Nothing in the message says."
+        ],
+        "patient_name": null,
+        "proposed_slot": null
+      },
+      "defects_shipped": []
+    },
+    {
+      "id": "C12",
+      "pipeline": "clinic",
+      "title": "booking plus an instalments question",
+      "status": "needs_human",
+      "first_decision": "REFUSED [silent_partial_completion]",
+      "reasons": [
+        "silent_partial_completion at ledger: input element 'the question in the message' was dropped (not answered by this pipeline) and the output does not say so"
+      ],
+      "warnings": [],
+      "final_output": {
+        "status": "needs_input",
+        "intent": "book",
+        "questions": [
+          "Which times does the patient want? Nothing in the message says."
+        ],
+        "patient_name": null,
+        "proposed_slot": null
+      },
+      "defects_shipped": []
+    }
+  ]
+}
