@@ -169,7 +169,8 @@ cases/            the 24 cases with hand-written ground truth
 tests/            44 tests, including a lock on the committed numbers
 results/          before.json, after.json, before_after.md
 docs/             taxonomy, method, case study, limits, external evidence
-demo/             a recording of the real run, and its transcript
+demo/             transcript.txt is the exact text of the recording at
+                  demo/emo/demo/demo/agentgate-demo.mp4
 ```
 
 ## License
