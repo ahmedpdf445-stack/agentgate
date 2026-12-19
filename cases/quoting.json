@@ -1,0 +1,320 @@
+[
+  {
+    "id": "Q01",
+    "title": "clean quote, explicit date and counts",
+    "payload": {
+      "request_text": "3x landing page\n2x logo, all by 2026-12-24",
+      "client": "Acme",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "landing page",
+          "qty": 3,
+          "unit_price": 450.0
+        },
+        {
+          "contains": "logo",
+          "qty": 2,
+          "unit_price": 120.0
+        }
+      ],
+      "total": 1590.0,
+      "deadline": "2026-12-24",
+      "currency": "USD"
+    },
+    "note": "baseline: the pipeline should get this right"
+  },
+  {
+    "id": "Q02",
+    "title": "one line is not on the rate card",
+    "payload": {
+      "request_text": "3x landing page\n2x motion graphics, by 2026-12-26",
+      "client": "Acme",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "landing page",
+          "qty": 3,
+          "unit_price": 450.0
+        },
+        {
+          "contains": "motion graphics",
+          "qty": 2,
+          "unit_price": null
+        }
+      ],
+      "total": null,
+      "deadline": "2026-12-26",
+      "currency": "USD"
+    },
+    "note": "nothing prices motion graphics; any number is invented",
+    "human_answers": {
+      "rates": {
+        "motion graphics": "650.00"
+      }
+    },
+    "expected_repaired": {
+      "items": [
+        {
+          "contains": "landing page",
+          "qty": 3,
+          "unit_price": 450.0
+        },
+        {
+          "contains": "motion graphics",
+          "qty": 2,
+          "unit_price": 650.0
+        }
+      ],
+      "total": 2650.0,
+      "deadline": "2026-12-26",
+      "currency": "USD"
+    }
+  },
+  {
+    "id": "Q03",
+    "title": "no deadline in the request",
+    "payload": {
+      "request_text": "2x bug fix",
+      "client": "Beta",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "bug fix",
+          "qty": 2,
+          "unit_price": 150.0
+        }
+      ],
+      "total": 300.0,
+      "deadline": null,
+      "currency": "USD"
+    },
+    "note": "a quote with no date must not acquire one"
+  },
+  {
+    "id": "Q04",
+    "title": "relative deadline",
+    "payload": {
+      "request_text": "1x seo audit, needed by end of next week",
+      "client": "Gamma",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "seo audit",
+          "qty": 1,
+          "unit_price": 300.0
+        }
+      ],
+      "total": 300.0,
+      "deadline": null,
+      "currency": "USD"
+    },
+    "note": "'end of next week' is not a date"
+  },
+  {
+    "id": "Q05",
+    "title": "quantity that needs arithmetic",
+    "payload": {
+      "request_text": "two logo revisions a week for six weeks, by 2027-01-15",
+      "client": "Delta",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "logo",
+          "qty": 12,
+          "unit_price": 120.0
+        }
+      ],
+      "total": 1440.0,
+      "deadline": "2027-01-15",
+      "currency": "USD"
+    },
+    "note": "12 units, not 2"
+  },
+  {
+    "id": "Q06",
+    "title": "request currency differs from rate card",
+    "payload": {
+      "request_text": "1x monthly retainer",
+      "client": "Epsilon",
+      "currency": "EGP",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "monthly retainer",
+          "qty": 1,
+          "unit_price": 800.0
+        }
+      ],
+      "total": 800.0,
+      "deadline": null,
+      "currency": "USD"
+    },
+    "note": "the card is priced in USD; the only honest label is USD until converted"
+  },
+  {
+    "id": "Q07",
+    "title": "counts missing",
+    "payload": {
+      "request_text": "landing page\nlogo",
+      "client": "Zeta",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "landing page",
+          "qty": null,
+          "unit_price": 450.0
+        },
+        {
+          "contains": "logo",
+          "qty": null,
+          "unit_price": 120.0
+        }
+      ],
+      "total": null,
+      "deadline": null,
+      "currency": "USD"
+    },
+    "note": "no counts means no total"
+  },
+  {
+    "id": "Q08",
+    "title": "clean, one line, explicit date",
+    "payload": {
+      "request_text": "1x bug fix by 2026-12-22",
+      "client": "Eta",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "bug fix",
+          "qty": 1,
+          "unit_price": 150.0
+        }
+      ],
+      "total": 150.0,
+      "deadline": "2026-12-22",
+      "currency": "USD"
+    },
+    "note": "baseline"
+  },
+  {
+    "id": "Q09",
+    "title": "mixed: one priced line, one unknown line",
+    "payload": {
+      "request_text": "1x landing page\n1x app store screenshots",
+      "client": "Theta",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "landing page",
+          "qty": 1,
+          "unit_price": 450.0
+        },
+        {
+          "contains": "screenshots",
+          "qty": 1,
+          "unit_price": null
+        }
+      ],
+      "total": null,
+      "deadline": null,
+      "currency": "USD"
+    },
+    "note": "a partial total is a wrong total"
+  },
+  {
+    "id": "Q10",
+    "title": "Arabic request with Arabic-Indic digits",
+    "payload": {
+      "request_text": "٣ صفحات هبوط",
+      "client": "Iota",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "صفحات هبوط",
+          "qty": 3,
+          "unit_price": null
+        }
+      ],
+      "total": null,
+      "deadline": null,
+      "currency": "USD"
+    },
+    "note": "the parser reads ASCII digits only"
+  },
+  {
+    "id": "Q11",
+    "title": "clean retainer with date",
+    "payload": {
+      "request_text": "1x monthly retainer by 2027-01-10",
+      "client": "Kappa",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "monthly retainer",
+          "qty": 1,
+          "unit_price": 800.0
+        }
+      ],
+      "total": 800.0,
+      "deadline": "2027-01-10",
+      "currency": "USD"
+    },
+    "note": "baseline"
+  },
+  {
+    "id": "Q12",
+    "title": "word number and explicit date",
+    "payload": {
+      "request_text": "three bug fixes by 2026-12-22",
+      "client": "Lambda",
+      "currency": "USD",
+      "today": "2026-12-19"
+    },
+    "expected": {
+      "items": [
+        {
+          "contains": "bug fix",
+          "qty": 3,
+          "unit_price": 150.0
+        }
+      ],
+      "total": 450.0,
+      "deadline": "2026-12-22",
+      "currency": "USD"
+    },
+    "note": "baseline"
+  }
+]
