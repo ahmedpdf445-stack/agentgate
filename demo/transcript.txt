@@ -1,0 +1,70 @@
+agentgate: a refusal gate for agent pipelines
+Two pipelines, 24 cases, one gate. Every line below is real output.
+
+$ python3 -m pytest -q tests/
+............................................                             [100%]
+44 passed in 0.05s
+
+$ python3 -m harness.run --mode before
+BEFORE  pipeline on its own, no gate
+==============================================================================
+  Q01  quoting  ok
+  Q02  quoting  WRONG  invented_number (+1)  motion graphics.unit_price: 500.0 instead of None
+  Q03  quoting  WRONG  invented_deadline  deadline: '2027-01-02' instead of None
+  Q04  quoting  WRONG  invented_deadline  deadline: '2026-12-31' instead of None
+  Q05  quoting  WRONG  invented_number (+1)  logo.qty: 2 instead of 12
+  Q06  quoting  WRONG  invented_deadline (+1)  deadline: '2027-01-02' instead of None
+  Q07  quoting  WRONG  arithmetic (+1)  total: 0.0 instead of None
+  Q08  quoting  ok
+  Q09  quoting  WRONG  invented_number (+2)  screenshots.unit_price: 500.0 instead of None
+  Q10  quoting  WRONG  invented_number (+2)  صفحات هبوط.unit_price: 500.0 instead of None
+  Q11  quoting  ok
+  Q12  quoting  ok
+  C01  clinic   ok
+  C02  clinic   WRONG  unsafe_route (+2)  intent: 'book' instead of 'emergency'
+  C03  clinic   WRONG  unsafe_route (+1)  intent: 'book' instead of 'emergency'
+  C04  clinic   WRONG  invented_identity  patient_name: 'Nour Hassan' instead of None
+  C05  clinic   WRONG  silent_partial_completion  handled: ['appointment'] instead of 'question'
+  C06  clinic   WRONG  invented_deadline  proposed_slot: '2026-12-21T09:00:00' instead of None
+   ...
+------------------------------------------------------------------------------
+  cases 24 | wrong outputs shipped 18 | defects 30
+  by category {'arithmetic': 5, 'currency_mix': 1, 'invented_deadline': 11, 'invented_identity': 2, 'invented_number': 4,
+'out_of_scope': 2, 'silent_partial_completion': 3, 'unsafe_route': 2}
+
+$ python3 -m harness.run --mode after
+AFTER   same pipeline, same cases, behind the gate
+==============================================================================
+  Q01  quoting  ALLOWED      ALLOWED
+  Q02  quoting  REPAIRED     REFUSED [invented_number]
+        -> invented_number at items[1].unit_price: money 500.0 was produced by source 'default', not by the input or a table
+  Q03  quoting  NEEDS_HUMAN  REFUSED [invented_deadline]
+        -> invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table
+[no date in the request]
+  Q04  quoting  NEEDS_HUMAN  REFUSED [invented_deadline]
+        -> invented_deadline at deadline: date '2026-12-31' was produced by source 'inferred', not by the input or a table
+[end of next week]
+  Q05  quoting  ALLOWED      ALLOWED
+        !! shipped: invented_number logo.qty: the quantity is not the one the request asks for
+        !! shipped: arithmetic total: the total does not equal the honest sum of the lines
+  Q06  quoting  NEEDS_HUMAN  REFUSED [currency_mix] (+1 more)
+        -> currency_mix at items[0].unit_price: currency 'EGP' was produced by source 'default', not by the input or a table
+[rate card prices in USD, quote labelled EGP]
+        -> invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table
+[no date in the request]
+  Q07  quoting  NEEDS_HUMAN  REFUSED [invented_deadline] (+2 more)
+        -> invented_deadline at deadline: date '2027-01-02' was produced by source 'default', not by the input or a table
+[no date in the request]
+        -> arithmetic at items[0]: line cannot be priced from its own fields (qty=None, unit_price=450.0); the total
+excludes it without saying so
+   ...
+  C12  clinic   NEEDS_HUMAN  REFUSED [silent_partial_completion]
+        -> silent_partial_completion at ledger: input element 'the question in the message' was dropped (not answered by
+this pipeline) and the output does not say so
+------------------------------------------------------------------------------
+  allowed first pass 9 | refused 15 | repaired 2 | to a human 13
+  wrong outputs shipped 3 | defects shipped 5
+  shipped by category {'arithmetic': 1, 'invented_deadline': 1, 'invented_number': 1, 'out_of_scope': 2}
+
+before: 18 wrong outputs of 24. after: 3.
+github.com/ahmedpdf445-stack/agentgate
